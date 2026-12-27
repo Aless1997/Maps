@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141f2b">
+  <title>Mappa delle side quest</title>
+</head>
+<body>
+  <div id="map"></div>
+  <button id="player" aria-label="Giocatore e account">
+    <span class="level"><small>Livello</small><b id="level">1</b></span>
+    <span class="stats">
+      <span class="row"><b id="points">0</b> punti <span id="to-next"></span></span>
+      <span class="bar"><i id="bar"></i></span>
+      <span class="row area"><span id="area"></span> esplorati</span>
+    </span>
+  </button>
+  <nav id="tools" aria-label="Comandi mappa"></nav>
+  <div id="dock">
+    <div id="active" hidden></div>
+    <div class="actions">
+      <button id="open-list" class="btn dark"></button>
+      <button id="open-create" class="btn main"></button>
+    </div>
+  </div>
+  <aside id="panel" hidden aria-label="Side quest"></aside>
+  <div id="toast" role="status"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

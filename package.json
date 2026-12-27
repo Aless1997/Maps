@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "start": "node --disable-warning=ExperimentalWarning server/index.js",
-    "test": "node --disable-warning=ExperimentalWarning --test server/api.test.js",
+    "test": "node --disable-warning=ExperimentalWarning --test server/api.test.js server/deploy.test.js",
     "admin": "node --disable-warning=ExperimentalWarning server/admin.js"
   },
   "dependencies": {
@@ -21,6 +21,6 @@
     "vite": "^8.4.6"
   },
   "engines": {
-    "node": ">=22.13"
+    "node": "^22.13.0"
   }
 }

@@ -14,9 +14,10 @@ Il nome è provvisorio. L'interfaccia, i messaggi d'errore, i commenti e le risp
 ## Stato (27 dicembre 2026)
 
 - Fatto: mappa, nebbia, movimento simulato, GPS, account, quest condivise in tempo reale, chat, recensioni, blocchi, segnalazioni, moderazione da terminale.
-- Verificato: 7 test del server; giro completo con due giocatori nel browser; vista a larghezza telefono.
+- Pronto per Railway: configurazione, copie di sicurezza e ripristino, provati in locale come in produzione.
+- Verificato: 10 test del server; giro completo con due giocatori nel browser; vista a larghezza telefono.
 - **Non** verificato: GPS su un telefono vero (provato solo con posizioni finte), nessuna pubblicazione su internet.
-- La cartella non è ancora un repository git.
+- Repository: `github.com/Aless1997/maps`, ramo `main`, formato SHA-1.
 
 ## Comandi
 
@@ -26,11 +27,12 @@ npm run dev               # http://localhost:5173, pagina e API nello stesso pro
 npm test                  # test del server (database in memoria)
 npm run build             # compila in dist/
 npm start                 # server di produzione, porta 8080, serve dist/ + API
-npm run admin -- reports  # anche: hide <quest>, show <quest>, ban <nome>, unban <nome>
+npm run admin -- reports  # anche: hide <quest>, show <quest>, ban <nome>, unban <nome>, backup, backups, restore <copia>
 ```
 
 - Secondo giocatore sullo stesso PC: `http://maps.localhost:5173` (qualsiasi `*.localhost` ha cookie e localStorage separati).
 - Variabili: `PORT`, `DB_FILE`, `TRUST_PROXY=1` dietro un proxy, `SECURE=0` solo per provare `npm start` senza HTTPS.
+- Su Railway (`RAILWAY_PROJECT_ID`) il database va nel volume (`RAILWAY_VOLUME_MOUNT_PATH`) e il proxy è considerato fidato. Senza volume il server si rifiuta di partire: è voluto.
 - L'anteprima del pannello browser usa `.claude/launch.json`, configurazione `maps`.
 
 ## Stack
@@ -44,7 +46,8 @@ npm run admin -- reports  # anche: hide <quest>, show <quest>, ban <nome>, unban
 
 - **MapLibre + OpenStreetMap invece di Google Maps**: controllo completo dello stile, meno costi e vincoli.
 - **Server proprio con SQLite invece di Supabase o simili**: si prova subito senza iscriversi a nulla.
-- **App per telefono dopo** (idea: React Native): serve per GPS in background e notifiche ad app chiusa, che il web non garantisce.
+- **App per telefono dopo** (consigliato: Capacitor, che riusa il codice attuale; React Native richiederebbe di riscrivere mappa, nebbia e pannelli): serve per GPS in background e notifiche ad app chiusa, che il web non garantisce.
+- **Hosting: Railway**, consigliato perché offre disco permanente e HTTPS. Vercel e Netlify non sono adatti. Niente `railway.json`: superato, smette di funzionare il 1° gennaio 2027.
 - Niente indicazioni stradali nella prima versione.
 
 ## Struttura
@@ -60,9 +63,11 @@ npm run admin -- reports  # anche: hide <quest>, show <quest>, ban <nome>, unban
 | `shared/rules.js` | Punti, livelli, limiti, distanza: usato da client **e** server |
 | `server/api.js` | Rotte, permessi, sessioni, limiti, SSE |
 | `server/db.js` | Tabelle SQLite |
-| `server/index.js` | Server di produzione |
+| `server/index.js` | Server di produzione, file compressi, copia giornaliera |
+| `server/config.js` | Variabili d'ambiente e rilevamento di Railway |
+| `server/backup.js` | Copie di sicurezza (7 giorni) e ripristino al riavvio |
 | `server/admin.js` | Moderazione |
-| `server/api.test.js` | Test |
+| `server/api.test.js`, `server/deploy.test.js` | Test |
 | `vite.config.js` | Monta l'API dentro il server di sviluppo |
 
 ## Regole del gioco
@@ -93,6 +98,7 @@ npm run admin -- reports  # anche: hide <quest>, show <quest>, ban <nome>, unban
 - Iscrizione solo dichiarando almeno 18 anni; password di almeno 10 caratteri.
 - Bloccare un giocatore nasconde le rispettive quest e scioglie quella in corso. Tre segnalazioni di persone diverse nascondono una quest.
 - `data/quests.db` contiene dati personali: mai in git, mai condiviso o cancellato senza chiedere.
+- Le copie in `backups/` conservano fino a 7 giorni anche i dati degli account eliminati: va scritto nell'informativa privacy.
 - Stile originale: non usare nomi, loghi, icone o grafica presi da GTA.
 
 ## Note tecniche
@@ -121,14 +127,14 @@ npm run admin -- reports  # anche: hide <quest>, show <quest>, ban <nome>, unban
 ## Da fare
 
 **Prima di invitare amici**
-- Scegliere un hosting sempre acceso con disco permanente e HTTPS (account e pagamento li fa l'utente).
+- Pubblicare su Railway seguendo il README (account e pagamento li fa l'utente) e provare il GPS da un telefono.
 - Recupero password, che richiede un servizio email.
 
 **Prima di aprire a tutti**
 - Informativa privacy e termini d'uso.
 - Limiti contro chi si scambia punti con quest finte.
 - Licenza e chiave per il satellite Esri; fornitore stabile per i dati mappa.
-- Copie di sicurezza del database.
+- Copie del database anche fuori dal volume.
 - Se si aggiungono pagamenti in denaro: valutare prima gli aspetti legali.
 
 **Più avanti**

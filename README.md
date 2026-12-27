@@ -16,11 +16,30 @@ Per provare con due giocatori sullo stesso PC apri anche http://maps.localhost:5
 - `data/quests.db` è il database: contiene dati personali, non va condiviso. Fanne copie di sicurezza.
 - Le zone esplorate restano solo nel browser.
 
-## Pubblicare
-    npm run build
-    npm start        # porta 8080
+## Pubblicare su Railway
 
-Serve un server sempre acceso con disco permanente e HTTPS davanti (il cookie di accesso viaggia solo su HTTPS).
+1. Su railway.com accedi con GitHub, poi New Project → Deploy from GitHub repo → `maps`.
+2. La prima pubblicazione può fallire con "Manca il volume": è voluto, protegge i dati.
+3. Aggiungi un **Volume** al servizio, mount path `/data`.
+4. Nelle impostazioni del servizio scegli la regione **EU West (Amsterdam)** e, come healthcheck HTTP, `/api/health`.
+5. In Networking genera un dominio. Poi ripubblica.
+
+Build (`npm run build`), avvio (`npm start`), porta e percorso del database si impostano da soli. Ogni push su `main` aggiorna il sito, con una breve interruzione.
+Non usare `railway.json`: Railway lo ha dichiarato superato.
+
+## Copie di sicurezza
+
+Il server crea una copia al giorno in `backups/`, accanto al database, e tiene le ultime 7.
+
+    npm run admin -- backup            # copia subito
+    npm run admin -- backups           # elenco
+    npm run admin -- restore <copia>   # poi riavvia il server
+
+Su Railway i comandi si danno dentro il servizio, con `railway ssh`. Le copie stanno sullo stesso volume: attiva anche i backup del volume nella scheda Backups.
+
+## Altri server
+
+`npm run build` e `npm start` (porta 8080), con disco permanente e HTTPS davanti.
 Variabili: `PORT`, `DB_FILE`, `TRUST_PROXY=1` se c'è un proxy davanti, `SECURE=0` solo per prove locali senza HTTPS.
 
 ## Da fare prima di aprire al pubblico

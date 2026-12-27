@@ -154,6 +154,7 @@ export function createApi({ file, secure = false, trustProxy = false }) {
     const logged = () => need(me, 401, 'Accedi per continuare.');
 
     if (method === 'GET') {
+      if (a === 'health' && !id) { one('SELECT 1'); return { ok: true }; }
       if (a === 'me' && !id) return { user: user && self(user) };
       if (a === 'quests' && !id) {
         const box = (params.get('box') || '').split(',').map(Number);
@@ -255,7 +256,7 @@ export function createApi({ file, secure = false, trustProxy = false }) {
     try {
       if (req.method === 'POST' && req.headers.origin) {
         let host = null; try { host = new URL(req.headers.origin).host; } catch { /* origine non valida */ }
-        need(host === req.headers.host, 403, 'Origine non consentita.');
+        need(host && (host === req.headers.host || (trustProxy && host === req.headers['x-forwarded-host'])), 403, 'Origine non consentita.');
       }
       const raw = /(?:^|;\s*)sid=([\w-]+)/.exec(req.headers.cookie || '')?.[1], token = raw && sha(raw);
       const user = token ? one('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user WHERE s.token = ? AND s.expires > ? AND u.banned = 0', token, Date.now()) ?? null : null;
@@ -267,7 +268,7 @@ export function createApi({ file, secure = false, trustProxy = false }) {
         const c = { res, user: user?.id, token }; clients.add(c); res.on('close', () => clients.delete(c));
         return;
       }
-      const ip = (trustProxy && req.headers['x-forwarded-for']?.split(',').at(-1).trim()) || req.socket.remoteAddress;
+      const ip = (trustProxy && (req.headers['x-real-ip'] || req.headers['x-forwarded-for']?.split(',').at(-1).trim())) || req.socket.remoteAddress;
       const body = req.method === 'POST' ? await readBody(req) : {};
       reply(200, await route({ method: req.method, path, params: url.searchParams, body, user, token, ip, res }));
     } catch (e) {
